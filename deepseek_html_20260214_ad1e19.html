@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>回响 · 宿命符号</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- 复古衬线字体 Cinzel -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #1a130e;
+      background-image: 
+        radial-gradient(circle at 30% 40%, rgba(200, 160, 110, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at 70% 80%, rgba(180, 140, 90, 0.06) 1px, transparent 1px);
+      background-size: 40px 40px, 60px 60px;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      color: #eedbca;
+      position: relative;
+    }
+
+    /* 做旧噪点层 */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="1" stitchTiles="stitch"/><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0.15 0"/></filter><rect width="100" height="100" filter="url(%23noise)" opacity="0.08"/></svg>');
+      background-repeat: repeat;
+      pointer-events: none;
+      opacity: 0.2;
+      mix-blend-mode: multiply;
+      z-index: 0;
+    }
+
+    .main-container {
+      max-width: 1100px;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+      background: rgba(10, 7, 5, 0.35);
+      backdrop-filter: blur(1px);
+      border-radius: 48px;
+      padding: 2.5rem 2rem;
+      box-shadow: 
+        0 25px 45px -18px rgba(0, 0, 0, 0.9),
+        inset 0 0 0 1px rgba(220, 180, 130, 0.3),
+        inset 0 0 40px rgba(0, 0, 0, 0.6);
+    }
+
+    /* 标题区域 */
+    .title-section {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-family: 'Cinzel', 'Georgia', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      color: #e5cdad;
+      text-shadow: 
+        3px 3px 0px #3f2e1e,
+        6px 6px 12px rgba(0, 0, 0, 0.8);
+      margin-bottom: 0.3rem;
+    }
+
+    .title-decoration {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 0.6rem 0 0.3rem;
+    }
+    .title-decoration span {
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #c9a87c, #e4c8a6, #c9a87c, transparent);
+    }
+    .title-decoration i {
+      color: #b4916b;
+      font-size: 1.2rem;
+      opacity: 0.9;
+      text-shadow: 0 0 6px #b8864b;
+    }
+    .subhead {
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      letter-spacing: 5px;
+      color: #dcc9ae;
+      background: rgba(30, 20, 15, 0.6);
+      display: inline-block;
+      padding: 0.4rem 2rem;
+      border-radius: 40px;
+      border: 1px solid #8f7557;
+      backdrop-filter: blur(2px);
+      box-shadow: inset 0 0 8px #2b1f15;
+    }
+
+    /* 测验说明 */
+    .test-intro {
+      text-align: center;
+      margin: 0.5rem 0 1.5rem;
+      font-style: italic;
+      color: #e2d0b5;
+      border-top: 1px dashed #7e6950;
+      border-bottom: 1px dashed #7e6950;
+      padding: 0.6rem 0;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      background: rgba(0,0,0,0.1);
+      border-radius: 60px;
+    }
+
+    /* 分页容器 */
+    .pages-container {
+      position: relative;
+      min-height: 400px;
+    }
+
+    .page {
+      display: none;
+    }
+    .page.active-page {
+      display: block;
+    }
+
+    /* 问题纵向列表 */
+    .questions-vertical {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    /* 单个题目卡片 */
+    .question-card {
+      background: linear-gradient(145deg, #2f271f 0%, #201a14 100%);
+      border: 1px solid #7b6349;
+      border-radius: 30px;
+      padding: 1.4rem 1.2rem 1.6rem 1.2rem;
+      box-shadow: 
+        0 18px 22px -12px rgba(0, 0, 0, 0.9),
+        inset 0 0 20px rgba(10, 5, 2, 0.7),
+        inset 0 0 0 1px #9f8463;
+      position: relative;
+      transition: border 0.3s, box-shadow 0.3s;
+      width: 100%;
+    }
+    .question-card:hover {
+      border-color: #c9a26b;
+      box-shadow: 
+        0 22px 28px -12px black,
+        inset 0 0 30px #4a3824,
+        inset 0 0 0 1px #e5c7a0;
+    }
+    .question-card::before {
+      content: "❖";
+      font-size: 1rem;
+      color: #c1a177;
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      opacity: 0.7;
+      text-shadow: 0 0 8px #b8864b;
+    }
+    .question-card::after {
+      content: "❖";
+      font-size: 1rem;
+      color: #c1a177;
+      position: absolute;
+      bottom: 8px;
+      right: 12px;
+      opacity: 0.7;
+      text-shadow: 0 0 8px #b8864b;
+    }
+
+    .q-text {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #f0dcbc;
+      margin-bottom: 1.2rem;
+      padding-right: 0.5rem;
+      line-height: 1.4;
+      text-shadow: 1px 1px 0 #2c1f14;
+      letter-spacing: 0.2px;
+    }
+
+    /* 11级选项组 */
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 0.2rem;
+    }
+    .option {
+      flex: 1 0 auto;
+      text-align: center;
+      min-width: 60px;
+      max-width: 85px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .option input[type="radio"] {
+      display: none;
+    }
+    .option label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      width: 100%;
+    }
+    /* 圆圈容器：固定高度，确保圆心对齐 */
+    .circle-wrapper {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-bottom: 4px;
+    }
+    .custom-radio {
+      border-radius: 50%;
+      border: 2px solid #8f7557;
+      background: #241e17;
+      box-shadow: inset 0 2px 6px #0a0603, 0 3px 5px black;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    /* 根据同意程度定义圆圈大小 (11级) 越极端圆圈越大 */
+    .size-1 .custom-radio { width: 42px; height: 42px; }
+    .size-2 .custom-radio { width: 38px; height: 38px; }
+    .size-3 .custom-radio { width: 34px; height: 34px; }
+    .size-4 .custom-radio { width: 30px; height: 30px; }
+    .size-5 .custom-radio { width: 26px; height: 26px; }
+    .size-6 .custom-radio { width: 22px; height: 22px; }
+    .size-7 .custom-radio { width: 26px; height: 26px; }
+    .size-8 .custom-radio { width: 30px; height: 30px; }
+    .size-9 .custom-radio { width: 34px; height: 34px; }
+    .size-10 .custom-radio { width: 38px; height: 38px; }
+    .size-11 .custom-radio { width: 42px; height: 42px; }
+
+    .option input[type="radio"]:checked + label .custom-radio {
+      border-color: #efd7a7;
+      background: #4d3822;
+      box-shadow: inset 0 2px 8px #b8864b, 0 0 12px #dbb075;
+    }
+    .option input[type="radio"]:checked + label .custom-radio::after {
+      content: "✦";
+      font-size: 1.1rem;
+      color: #f3d9a0;
+      text-shadow: 0 0 6px #ffd27f;
+    }
+    .option label:hover .custom-radio {
+      border-color: #c9a875;
+    }
+    .option .text-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #cbb295;
+      word-break: keep-all;
+      white-space: normal;
+      line-height: 1.2;
+    }
+
+    /* 分页控件 */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 2rem 0 1.2rem;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      background: #2b231b;
+      border: 2px solid #a38662;
+      color: #eedbc5;
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      padding: 0.4rem 1.5rem;
+      border-radius: 50px;
+      box-shadow: 0 10px 14px -8px black, inset 0 0 12px #4f3a26, inset 0 0 0 1px #dbbd94;
+      cursor: pointer;
+      transition: 0.2s;
+      letter-spacing: 2px;
+    }
+    .page-btn:hover:not(:disabled) {
+      background: #352c22;
+      border-color: #e0b882;
+      box-shadow: 0 12px 20px -8px black, inset 0 0 18px #6b4f35, inset 0 0 0 1px #fae2b5;
+    }
+    .page-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+    .page-indicator {
+      font-family: 'Cinzel', serif;
+      color: #dabe95;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      text-shadow: 1px 1px 0 #2b1f14;
+    }
+
+    /* 揭示按钮 */
+    .reveal-area {
+      text-align: center;
+      margin: 1.5rem 0 1.2rem;
+    }
+    .reveal-btn {
+      background: #2d241b;
+      border: 2px solid #b59568;
+      color: #f7e6cc;
+      font-family: 'Cinzel', serif;
+      font-size: 1.8rem;
+      letter-spacing: 6px;
+      padding: 0.7rem 2.5rem;
+      border-radius: 60px;
+      box-shadow: 0 15px 22px -8px black, inset 0 0 35px #4a3721, inset 0 0 0 1px #efd09e;
+      cursor: pointer;
+      transition: 0.2s;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .reveal-btn:hover {
+      background: #362b20;
+      border-color: #edc58a;
+      box-shadow: 0 18px 28px -8px black, inset 0 0 45px #755a3a, inset 0 0 0 1px #ffeec6;
+      letter-spacing: 8px;
+    }
+
+    /* 结果卡片 */
+    .result-card {
+      margin: 2rem auto 0;
+      padding: 1.8rem 1.5rem;
+      background: rgba(25, 18, 13, 0.9);
+      border-radius: 48px;
+      border: 1px solid #c0a072;
+      backdrop-filter: blur(5px);
+      text-align: center;
+      display: none;
+      max-width: 800px;
+      box-shadow: inset 0 0 35px #0d0906, 0 15px 35px black;
+    }
+    .result-card.show {
+      display: block;
+    }
+    .result-icon {
+      font-size: 4rem;
+      color: #f7e0ba;
+      text-shadow: 0 0 25px #b8864b, 2px 2px 0 #3f2e1e;
+      margin-bottom: 0.2rem;
+    }
+    .result-symbol {
+      font-family: 'Cinzel', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: #f7e5c6;
+      text-shadow: 3px 3px 0px #4a341f, 0 0 25px #dbb175;
+      letter-spacing: 5px;
+    }
+    .result-sub {
+      font-size: 1.2rem;
+      color: #d6b185;
+      border-top: 1px solid #b4946a;
+      display: inline-block;
+      padding-top: 0.5rem;
+      margin-top: 0.2rem;
+      font-style: italic;
+    }
+    .result-desc {
+      font-size: 1rem;
+      color: #dfcaaf;
+      margin: 1rem 0 1.5rem;
+      line-height: 1.6;
+    }
+
+    /* 详细结果面板 */
+    .result-detail-panel {
+      margin-top: 2rem;
+      padding: 1.5rem 1.2rem;
+      background: rgba(35, 27, 20, 0.95);
+      border-radius: 36px;
+      border: 1px solid #c9aa7b;
+      text-align: left;
+      display: none;
+      box-shadow: inset 0 0 25px #1f1610, 0 10px 25px black;
+    }
+    .result-detail-panel.show {
+      display: block;
+    }
+    .detail-section {
+      margin-bottom: 1.5rem;
+    }
+    .detail-section h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      color: #edcfa8;
+      border-left: 4px solid #c69a5e;
+      padding-left: 0.8rem;
+      margin-bottom: 0.8rem;
+      letter-spacing: 1px;
+    }
+    .detail-section p {
+      color: #ecdcc5;
+      line-height: 1.8;
+      padding-left: 1rem;
+      font-size: 0.95rem;
+      white-space: pre-line;
+    }
+
+    /* 符号介绍区域 */
+    .symbols-section {
+      margin-top: 3rem;
+    }
+    .section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      letter-spacing: 4px;
+      color: #e5cdad;
+      border-bottom: 2px solid #a8875d;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 2px 2px 0 #2b1f14;
+    }
+    .section-label i {
+      font-size: 1.4rem;
+      color: #dbb175;
+    }
+
+    /* 符号网格 */
+    .symbols-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2rem;
+      margin-top: 1.2rem;
+    }
+
+    /* 符号卡片 (可点击) */
+    .symbol-card {
+      background: linear-gradient(145deg, #2d251e 0%, #201a14 100%);
+      border: 1px solid #7f684b;
+      border-radius: 28px;
+      padding: 1.3rem 0.3rem 1rem;
+      text-align: center;
+      box-shadow: 0 15px 20px -12px black, inset 0 0 0 1px #9f8463;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .symbol-card:hover {
+      transform: translateY(-4px);
+      border-color: #e0b47b;
+      box-shadow: 0 18px 24px -12px black, inset 0 0 0 1px #efd09e;
+    }
+    .symbol-card.selected {
+      border-color: #f0cf9a;
+      box-shadow: 0 0 18px #b8864b, inset 0 0 12px #5f452c;
+    }
+    .symbol-icon {
+      font-size: 2.2rem;
+      color: #e9cfaa;
+      text-shadow: 0 0 12px #b8864b;
+      margin-bottom: 0.4rem;
+    }
+    .symbol-name {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      color: #f0dcbc;
+      text-shadow: 1px 1px 0 #2c1f14;
+      margin-bottom: 0.2rem;
+    }
+    .symbol-sub {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #bfa177;
+      border-top: 1px dashed #8f7557;
+      padding-top: 0.3rem;
+      margin: 0.3rem 0.5rem 0;
+    }
+
+    /* 符号详情面板 (点击后显示简略信息) */
+    .symbol-detail-panel {
+      background: #2d241d;
+      border: 1px solid #aa8b64;
+      border-radius: 32px;
+      padding: 1.5rem 1.2rem;
+      margin: 2rem 0 1rem;
+      box-shadow: inset 0 0 25px #15100b, 0 12px 22px black;
+      backdrop-filter: blur(2px);
+      display: none;
+    }
+    .symbol-detail-panel.active {
+      display: block;
+    }
+    .detail-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.8rem;
+      color: #f5ddbc;
+      border-bottom: 2px solid #c69a5e;
+      padding-bottom: 0.4rem;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .detail-title i {
+      font-size: 2rem;
+    }
+    .detail-personality, .detail-history, .detail-advice-specific {
+      margin-bottom: 1.2rem;
+    }
+    .detail-personality h4, .detail-history h4, .detail-advice-specific h4 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      color: #e5c092;
+      letter-spacing: 1px;
+      margin-bottom: 0.3rem;
+    }
+    .detail-personality p, .detail-history p, .detail-advice-specific p {
+      color: #e2d0b5;
+      line-height: 1.6;
+      font-size: 0.9rem;
+      padding-left: 0.5rem;
+    }
+
+    /* 底部符文 */
+    .footer-runes {
+      margin-top: 3rem;
+      text-align: center;
+      opacity: 0.7;
+      letter-spacing: 10px;
+      font-size: 1.3rem;
+      color: #a68963;
+      text-shadow: 0 0 8px #5e4a33;
+    }
+
+    /* 移动端适配 */
+    @media screen and (max-width: 600px) {
+      body {
+        padding: 0.8rem 0.5rem;
+      }
+      .main-container {
+        padding: 1.5rem 1rem;
+        border-radius: 36px;
+      }
+      h1 {
+        font-size: 2.2rem;
+        letter-spacing: 4px;
+      }
+      .title-decoration span {
+        width: 40px;
+      }
+      .subhead {
+        font-size: 0.75rem;
+        letter-spacing: 3px;
+        padding: 0.3rem 1rem;
+      }
+      .test-intro {
+        font-size: 0.9rem;
+        padding: 0.4rem 0;
+      }
+      .q-text {
+        font-size: 1rem;
+      }
+      .options {
+        gap: 0.3rem;
+      }
+      .option {
+        min-width: 50px;
+        max-width: 65px;
+      }
+      .circle-wrapper {
+        height: 42px;
+      }
+      .size-1 .custom-radio { width: 38px; height: 38px; }
+      .size-2 .custom-radio { width: 34px; height: 34px; }
+      .size-3 .custom-radio { width: 30px; height: 30px; }
+      .size-4 .custom-radio { width: 26px; height: 26px; }
+      .size-5 .custom-radio { width: 22px; height: 22px; }
+      .size-6 .custom-radio { width: 18px; height: 18px; }
+      .size-7 .custom-radio { width: 22px; height: 22px; }
+      .size-8 .custom-radio { width: 26px; height: 26px; }
+      .size-9 .custom-radio { width: 30px; height: 30px; }
+      .size-10 .custom-radio { width: 34px; height: 34px; }
+      .size-11 .custom-radio { width: 38px; height: 38px; }
+      
+      .option .text-label {
+        font-size: 0.55rem;
+      }
+      .pagination {
+        gap: 0.8rem;
+      }
+      .page-btn {
+        font-size: 0.9rem;
+        padding: 0.3rem 1rem;
+      }
+      .page-indicator {
+        font-size: 1rem;
+      }
+      .reveal-btn {
+        font-size: 1.4rem;
+        letter-spacing: 4px;
+        padding: 0.6rem 1.5rem;
+      }
+      .result-symbol {
+        font-size: 2.4rem;
+      }
+      .result-icon {
+        font-size: 3rem;
+      }
+      .detail-section h3 {
+        font-size: 1.2rem;
+      }
+      .section-label {
+        font-size: 1.3rem;
+        letter-spacing: 2px;
+      }
+      .symbols-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+      .symbol-card {
+        padding: 1rem 0.2rem 0.8rem;
+      }
+      .symbol-icon {
+        font-size: 1.8rem;
+      }
+      .symbol-name {
+        font-size: 1.2rem;
+      }
+      .symbol-sub {
+        font-size: 0.55rem;
+      }
+      .detail-title {
+        font-size: 1.5rem;
+      }
+    }
+
+    @media screen and (max-width: 380px) {
+      .option {
+        min-width: 45px;
+        max-width: 55px;
+      }
+      .option .text-label {
+        font-size: 0.5rem;
+      }
+      .circle-wrapper {
+        height: 38px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <!-- 标题 -->
+    <div class="title-section">
+      <h1>回响 · 宿命符号</h1>
+      <div class="title-decoration">
+        <span></span>
+        <i class="fa-regular fa-star"></i>
+        <i class="fa-regular fa-moon"></i>
+        <i class="fa-regular fa-sun"></i>
+        <span></span>
+      </div>
+      <div class="subhead"> ECHOES OF FATE </div>
+    </div>
+
+    <!-- 测验说明 -->
+    <div class="test-intro">
+      <i class="fa-regular fa-hand-pointer" style="margin-right: 8px;"></i> 请根据直觉回答 · 共36题
+    </div>
+
+    <!-- 分页容器 -->
+    <div class="pages-container" id="pagesContainer"></div>
+
+    <!-- 分页控件 -->
+    <div class="pagination">
+      <button class="page-btn" id="prevPage" disabled><i class="fa-solid fa-chevron-left"></i> 上一页</button>
+      <span class="page-indicator" id="pageIndicator">第 1 页 / 共 3 页</span>
+      <button class="page-btn" id="nextPage">下一页 <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <!-- 揭示宿命按钮 -->
+    <div class="reveal-area">
+      <button class="reveal-btn" id="revealBtn">◈ 揭示宿命 ◈</button>
+    </div>
+
+    <!-- 结果卡片（包含简略结果和详细面板） -->
+    <div class="result-card" id="resultCard">
+      <div class="result-icon" id="resultIcon"></div>
+      <div class="result-symbol" id="resultSymbol"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-desc" id="resultDesc"></div>
+      
+      <!-- 详细结果面板 -->
+      <div class="result-detail-panel" id="resultDetailPanel">
+        <div class="detail-section">
+          <h3>🔮 性格特征详解</h3>
+          <p id="detailPersonalityFull"></p>
+        </div>
+        <div class="detail-section">
+          <h3>🌱 可能的成长经历</h3>
+          <p id="detailHistory"></p>
+        </div>
+        <div class="detail-section">
+          <h3>🚀 成长建议</h3>
+          <p id="detailAdvice"></p>
+        </div>
+        <div class="detail-section">
+          <h3>⚖️ 处事方式</h3>
+          <p id="detailApproach"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 符号介绍区域 -->
+    <div class="symbols-section">
+      <div class="section-label">
+        <i class="fa-regular fa-gem"></i> 八种宿命符号 · 图鉴
+      </div>
+      
+      <!-- 符号详情面板 (点击后显示简略信息) -->
+      <div class="symbol-detail-panel" id="symbolDetailPanel">
+        <div class="detail-title" id="detailTitle">
+          <i id="detailIcon" class="fa-solid fa-heart"></i>
+          <span id="detailName">祝福</span>
+        </div>
+        <div class="detail-personality">
+          <h4>性格特质</h4>
+          <p id="detailPersonality"></p>
+        </div>
+        <div class="detail-history">
+          <h4>可能的成长经历</h4>
+          <p id="detailHistoryShort"></p>
+        </div>
+        <div class="detail-advice-specific">
+          <h4>成长建议</h4>
+          <p id="detailAdviceShort"></p>
+        </div>
+        <div class="detail-advice-specific">
+          <h4>处事方式</h4>
+          <p id="detailApproachShort"></p>
+        </div>
+      </div>
+
+      <!-- 符号网格 -->
+      <div class="symbols-grid" id="symbolsGrid"></div>
+    </div>
+
+    <div class="footer-runes">
+      <span>◈</span> <span>◈</span> <span>◈</span> <span style="font-family: 'Cinzel';"> ✦  VIII  ✦ </span> <span>◈</span> <span>◈</span> <span>◈</span>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // 八种宿命符号数据 (与之前相同，保持详细)
+      const SYMBOLS = [
+        { 
+          name: '祝福', 
+          icon: 'fa-solid fa-heart', 
+          sub: 'Benedictio', 
+          desc: '你被命运温柔眷顾，所行之处皆有微光。善意如回响，最终回归自身。',
+          personality: '温暖、善良、乐观，相信世界的美好，乐于助人，常吸引正面能量。内心柔软，容易感知他人的情绪，也容易被他人信任。你总是愿意伸出援手，即使在困境中也能保持希望。这种特质让你成为朋友圈中的“小太阳”，但也容易因为过度付出而感到疲惫。',
+          history: '可能在充满爱与支持的家庭中长大，父母或监护人给予了你无条件的关爱，让你相信世界是善意的。或者，你曾在人生低谷时受到陌生人无私的帮助，那次经历深深烙印在心底，让你立志也要成为传递善意的人。也可能你从小就喜欢小动物，经常照顾受伤的流浪猫狗，这些经历培养了你对生命的关怀。',
+          advice: '保持开放的心，但也要学会设立边界；你的祝福需要留给值得的人，并学会接受他人的祝福。不要因为一次辜负就否定自己的善良，而是要学会分辨哪些人真正需要帮助。同时，也要允许自己偶尔“自私”，照顾好自己的情绪和需求。可以尝试写感恩日记，记录每天的小确幸，这会让你更加珍惜自己的特质。',
+          approach: '以善意引导他人，用温暖化解冲突，但要注意避免过度付出而忽略自己。在处理矛盾时，你倾向于用包容和理解去缓和局面，这往往能让对方放下防备。但也要记住，不是所有人都值得你的善意，对于一再索取的人，要学会坚定地说“不”。在工作中，你适合担任协调者或支持者角色，你的存在能让团队氛围更加和谐。'
+        },
+        { 
+          name: '预言', 
+          icon: 'fa-solid fa-eye', 
+          sub: 'Prophetia', 
+          desc: '你能瞥见未来的涟漪，却从不试图更改。梦境与现实交织，直觉是你最真的向导。',
+          personality: '敏锐、内省、富有洞察力，常有奇妙的预感，对未知充满好奇。你善于捕捉细微的变化，往往能在事情发生前察觉到端倪。你喜欢独处，在安静中与自己对话，这让你更容易接收到潜意识的信息。但有时你会因为过于依赖直觉而忽略现实细节，或者在预感不准时陷入自我怀疑。',
+          history: '童年时可能就有奇怪的预感，比如梦到第二天考试题目，或者预感到某位亲戚的来访。这些经历让你对超自然现象产生浓厚兴趣，也可能因此被同龄人视为“怪人”。长大后，你或许经历过重大事件验证了直觉，比如避开了一次危险，从而学会更加信任内心。也可能你有一位同样敏锐的长辈，教会你如何运用这种天赋。',
+          advice: '信任直觉但不要被其束缚；记录你的梦境和预感，它们可能指引方向，但也要活在当下。培养将直觉与现实分析相结合的能力，在做决策时先倾听内心的声音，再用理性去验证。如果预感带来焦虑，试着通过冥想或深呼吸平静下来。记住，预言不是宿命，而是一种可能性，你仍有选择的自由。',
+          approach: '在决策中融合直觉与理性，用预感规避风险，但不过度依赖，保持平衡。在团队中，你常常能提前看到潜在问题，适合担任策略顾问或风险预警者。与人交往时，你的洞察力让你容易看穿别人的伪装，但也要注意不要因此显得冷漠或尖刻。用你的天赋去帮助他人，而不是用来炫耀或控制。'
+        },
+        { 
+          name: '图腾', 
+          icon: 'fa-solid fa-dragon', 
+          sub: 'TOTEM', 
+          desc: '古老的灵魂以你为介，低语着氏族记忆。你与自然、祖先有着隐秘的联结。',
+          personality: '沉稳、敬畏传统，亲近自然，重视家族和根源，有很强的归属感。你相信万物有灵，对自然界的动物、植物有着特殊的情感。你喜欢收集有象征意义的物品，比如石头、羽毛、护身符。在人群中，你显得有些沉默，但一旦涉及你珍视的传统或家族，你会变得非常健谈。',
+          history: '可能在传统文化浓厚的环境中成长，比如祖辈经常讲述家族故事，或者你从小生活在自然风光优美的地方。也可能你在青少年时期偶然接触到萨满文化或土著艺术，内心产生强烈共鸣。你或许有过与动物心灵感应的奇妙体验，或者在自然中感到前所未有的安宁，这些经历塑造了你对图腾的信仰。',
+          advice: '多接触自然，尊重祖先智慧，但也要在现代生活中找到自己的位置。图腾之力在于平衡——既要保持与传统的精神联结，也要学会用现代方式表达。可以尝试学习传统手工艺、园艺或生态保护，将古老智慧融入现代生活。在决策时，不妨问问自己：“如果是祖先，他们会怎么做？”',
+          approach: '在重要时刻寻求自然或象征物的指引，以传承为荣，同时开放接纳新事物。你适合从事与文化、自然相关的工作，比如博物馆、环保组织、传统工艺等。与人相处时，你的稳重和忠诚让人信赖，但也要注意不要过于固执己见。学会欣赏不同的文化，你的图腾会因此而更加丰富。'
+        },
+        { 
+          name: '因果', 
+          icon: 'fa-solid fa-infinity', 
+          sub: 'KARMA', 
+          desc: '万事皆有其果，你手中的线从未断过。每一个选择都在编织命运之网。',
+          personality: '理性、自省，相信付出必有回报，对因果关系敏感，喜欢分析。你做事前会深思熟虑，考虑长远影响。你相信努力必有回报，但也因此容易对自己和他人要求过高。你善于从失败中总结经验，但也可能因为过度自责而陷入内耗。',
+          history: '可能经历过明显的“善有善报”或“恶有恶报”事件，比如因为帮助他人而得到意想不到的回报，或者因为一次疏忽而尝到苦果，从而深信因果。也可能你成长在一个重视道德教育的家庭，从小被灌输“种瓜得瓜”的理念。你或许有过一段沉迷哲学或宗教的时期，思考过命运与自由意志的关系。',
+          advice: '谨慎选择，但不必过度自责；种下善因，静待花开，同时接受无常。不要因为一时的不顺就怀疑因果，宇宙有自己的时间表。学会原谅自己，也原谅他人，因为每个人都在因果中学习。可以尝试练习感恩，每天记录三件值得感谢的事，这会让你更积极看待因果。',
+          approach: '用因果思维规划人生，但保持灵活；对他人宽容，因为你也可能曾是无心之过者。在工作中，你适合从事需要长远规划的职业，比如项目管理、战略顾问。与人交往时，你倾向于用道理说服人，但也要注意情感交流。你的严谨和负责让人信任，但偶尔也需要放松，享受过程的乐趣。'
+        },
+        { 
+          name: '轮回', 
+          icon: 'fa-solid fa-sync-alt', 
+          sub: 'SAṂSĀRA', 
+          desc: '你记得一些不属于此生的片段，灵魂在时间中漫游，寻求最终的解脱。',
+          personality: '神秘、怀旧，常有似曾相识感，对古老文化和哲学感兴趣。你容易对某些时代、地方产生莫名的亲切感，仿佛曾经生活在那里。你喜欢研究历史、神话和灵性学说，对生死问题有着超越年龄的思考。你有时会感到孤独，因为很难找到理解你这些感受的人。',
+          history: '可能从小就有奇妙的记忆闪现，比如梦见自己穿着古代服装，或者对某个陌生地方了如指掌。这些经历让你相信自己有前世，也可能因此被大人斥为“胡思乱想”。长大后，你可能偶然接触到轮回学说，顿时豁然开朗。也可能你经历过亲人离世，对死亡产生深刻思考，从而走上灵性探索之路。',
+          advice: '接纳你的特殊感知，但不要沉溺过去；此生的课题是学会完整体验当下。可以用写日记、绘画等方式记录那些奇妙的记忆片段，但不要让它们影响正常生活。多与志同道合的人交流，你会发现并不孤单。重要的是，将前世的智慧转化为今生的力量，专注解决当下的课题。',
+          approach: '用轮回视角看待挫折，相信每次经历都是成长，同时珍惜今生的独特机遇。你适合从事与历史、文化、心理相关的工作，比如考古学家、心理咨询师、作家。与人相处时，你的深邃和理解力让人感到被看见，但也要注意不要过于神秘而显得疏离。分享你的感悟时，尽量用通俗的语言。'
+        },
+        { 
+          name: '天启', 
+          icon: 'fa-solid fa-scroll', 
+          sub: 'APOCALYPSIS', 
+          desc: '终末之诗在你梦中翻开，你却从容诵读。毁灭与新生，对你而言是同一首诗。',
+          personality: '深刻、通透，能看到事物本质，不畏惧结束，相信新生。你擅长在混乱中发现秩序，在绝望中看到希望。你思考问题往往直达核心，不喜欢表面文章。你可能对末日、灾难等话题有特殊兴趣，但并非悲观，而是从中领悟到生命的脆弱与珍贵。',
+          history: '可能经历过重大变故或失去，比如亲人离世、自然灾害、事业重创，从而对生命有深刻洞察，明白结束即是开始。也可能你从小就对哲学、宗教中的末世论感兴趣，读过许多相关书籍。你或许有过濒死体验或深刻梦境，让你对死亡不再恐惧。',
+          advice: '你的洞察力可以激励他人，但需注意表达方式；在混乱中做稳定的锚。你的冷静和通透在危机时刻非常宝贵，但平时可能会让人觉得你过于冷淡。学会用温和的方式分享你的见解，让他人更容易接受。同时，也要照顾自己的情绪，不要总是承担太多。',
+          approach: '在危机中保持冷静，引导他人看到希望，但也要照顾自己的情绪。你适合从事危机管理、心理疏导、哲学教育等工作。与人相处时，你的镇定和智慧让人安心，但也要记得展现柔软的一面。你的存在本身就是一种启示，提醒他人：结束之后，总有新生。'
+        },
+        { 
+          name: '神谕', 
+          icon: 'fa-solid fa-book-open', 
+          sub: 'ORACULUM', 
+          desc: '你听见石板上刻下的回答，沉默中自有启示。你的话语常成为他人的指引。',
+          personality: '智慧、沉静，善于倾听和总结，常有金句脱口而出，受人信赖。你善于在复杂局面中看到简单的真相，一语道破关键。你喜欢阅读和思考，享受独处，但也不排斥与人交流。你说话不多，但每句都有分量，因此朋友遇到难题时总爱找你倾诉。',
+          history: '可能从小就善于思考，喜欢阅读和独处，在关键时刻总能给出精准建议。也许你有一位智慧的长辈，经常给你讲故事、说道理，潜移默化中培养了你的思维习惯。也可能你经历过迷茫期，通过大量阅读和自我反思最终找到答案，因此很能理解他人的困惑。',
+          advice: '善用你的言语力量，但保持谦逊；神谕不是答案，而是启发思考的起点。不要因为别人依赖你而沾沾自喜，要引导他们自己找到答案。同时，也要保护好自己的能量，不要过度承载他人的情绪。可以尝试写作、演讲等方式，将智慧传递给更多人。',
+          approach: '用提问代替说教，帮助他人自己找到答案，同时不断充实自己的智慧。你适合从事教育、咨询、写作等职业。与人交往时，你的倾听和理解让人感到温暖，但也要注意不要过于超然而显得疏离。偶尔分享自己的困惑，会让你更真实可爱。'
+        },
+        { 
+          name: '业火', 
+          icon: 'fa-solid fa-fire', 
+          sub: 'IGNIS KARMAE', 
+          desc: '燃烧的并非罪恶，而是重生的前奏。你在灰烬中提炼真金，愈挫愈勇。',
+          personality: '坚韧、有激情，面对困境能越战越勇，敢于直面黑暗。你有很强的意志力，不轻易认输。痛苦对你而言不是打击，而是磨砺。你有时会显得孤傲，因为很少有人能理解你对挑战的渴望。你内心深处有一股火焰，驱动你不断超越自我。',
+          history: '可能经历过深刻的挫折或低谷，从中磨炼出顽强意志，化痛苦为动力。比如家境贫寒、身体疾病、事业失败等，但你都挺了过来，并且变得更强大。也可能你从小就表现出不服输的性格，喜欢挑战极限，在竞技体育或学业竞争中屡屡突破。',
+          advice: '用你的热情点燃希望，但也要注意休息；业火需要节制，否则会烧伤自己。学会在奋斗之余停下来欣赏风景，不要总是把自己逼到极限。可以尝试冥想、瑜伽等方式平衡内在火焰。同时，也要学会求助，承认自己的脆弱也是一种强大。',
+          approach: '以行动打破困局，用激情感染团队，同时学会寻求支持，平衡内在火焰。你适合从事需要拼搏精神的职业，比如创业者、运动员、消防员。与人相处时，你的坚韧和勇气让人敬佩，但也要注意不要将自己的标准强加于人。你的经历本身就是最好的激励。'
+        }
+      ];
+
+      // 36个题目 (与之前相同)
+      const QUESTIONS = [
+        "我常常在平凡的日子里感受到微小的幸运。",
+        "我乐于祝福他人，哪怕素不相识。",
+        "我相信善意最终会回到自己身上。",
+        "我容易对他人产生共情和关怀。",
+        "我认为世界本质上是善意的。",
+        "我有时会预感到即将发生的事情。",
+        "梦境中偶尔会出现未来的片段。",
+        "我对直觉的依赖超过理性分析。",
+        "我能在事情发生前嗅到端倪。",
+        "朋友常说我说话像预言家。",
+        "我对某种动物或自然元素有特别的亲近感。",
+        "我尊重祖先的传统，相信他们守护着我。",
+        "我能在自然中汲取力量和安宁。",
+        "我有强烈的家族或民族归属感。",
+        "我喜欢收集有象征意义的物品。",
+        "我认为世界上没有偶然，一切都有原因。",
+        "我谨慎对待自己的每个选择，因为相信后果。",
+        "我常反思过去的行为如何影响了现在的处境。",
+        "我相信善有善报，恶有恶报。",
+        "我做事前会考虑长远影响。",
+        "我曾对某个陌生地方产生强烈的似曾相识感。",
+        "我相信灵魂会经历多次生命。",
+        "我对古老文明和前世今生的话题着迷。",
+        "我有时觉得自己活过不止一次。",
+        "我偶尔会思考世界终结后的模样。",
+        "在混乱中我能看到隐藏的秩序。",
+        "我对预言、末世题材有特殊兴趣。",
+        "我觉得毁灭之后必有新生。",
+        "别人常说我说话很有哲理。",
+        "我能在复杂局面中看到简单的真相。",
+        "我有时会说出让自己都惊讶的话。",
+        "朋友喜欢向我寻求建议。",
+        "痛苦往往能让我更强大。",
+        "我敢于直面内心的阴影。",
+        "我相信每一次低谷都是为了更高的跃起。",
+        "我从失败中提炼养分。"
+      ];
+
+      const questionToSymbol = [];
+      for (let i = 0; i < 5; i++) questionToSymbol.push(0);
+      for (let i = 0; i < 5; i++) questionToSymbol.push(1);
+      for (let i = 0; i < 5; i++) questionToSymbol.push(2);
+      for (let i = 0; i < 5; i++) questionToSymbol.push(3);
+      for (let i = 0; i < 4; i++) questionToSymbol.push(4);
+      for (let i = 0; i < 4; i++) questionToSymbol.push(5);
+      for (let i = 0; i < 4; i++) questionToSymbol.push(6);
+      for (let i = 0; i < 4; i++) questionToSymbol.push(7);
+
+      const optionLabels = [
+        '极其不同意', '很不同意', '不同意', '稍不同意', '略不同意', 
+        '中立', 
+        '略同意', '稍同意', '同意', '很同意', '极其同意'
+      ];
+
+      const symbolQuestionCount = [5,5,5,5,4,4,4,4];
+
+      // 渲染分页
+      const pagesContainer = document.getElementById('pagesContainer');
+      const totalPages = 3;
+
+      function renderPages() {
+        let pagesHtml = '';
+        for (let p = 0; p < totalPages; p++) {
+          const activeClass = p === 0 ? 'active-page' : '';
+          pagesHtml += `<div class="page ${activeClass}" data-page="${p}">`;
+          pagesHtml += `<div class="questions-vertical">`;
+
+          const start = p * 12;
+          const end = start + 12;
+          for (let i = start; i < end; i++) {
+            const qText = QUESTIONS[i];
+            pagesHtml += `
+              <div class="question-card" data-qid="${i}">
+                <div class="q-text">${i+1}. ${qText}</div>
+                <div class="options" id="q-${i}">
+            `;
+            for (let val = 1; val <= 11; val++) {
+              const checked = (val === 6) ? 'checked' : '';
+              pagesHtml += `
+                <div class="option size-${val}">
+                  <input type="radio" name="q${i}" id="q${i}_opt${val}" value="${val}" ${checked}>
+                  <label for="q${i}_opt${val}">
+                    <span class="circle-wrapper"><span class="custom-radio"></span></span>
+                    <span class="text-label">${optionLabels[val-1]}</span>
+                  </label>
+                </div>
+              `;
+            }
+            pagesHtml += `</div></div>`;
+          }
+          pagesHtml += `</div></div>`;
+        }
+        pagesContainer.innerHTML = pagesHtml;
+      }
+      renderPages();
+
+      // 分页逻辑
+      let currentPage = 0;
+      const pages = document.querySelectorAll('.page');
+      const prevBtn = document.getElementById('prevPage');
+      const nextBtn = document.getElementById('nextPage');
+      const pageIndicator = document.getElementById('pageIndicator');
+
+      function updatePagination() {
+        pages.forEach((page, idx) => {
+          if (idx === currentPage) {
+            page.classList.add('active-page');
+          } else {
+            page.classList.remove('active-page');
+          }
+        });
+        prevBtn.disabled = currentPage === 0;
+        nextBtn.disabled = currentPage === totalPages - 1;
+        pageIndicator.textContent = `第 ${currentPage+1} 页 / 共 ${totalPages} 页`;
+      }
+
+      prevBtn.addEventListener('click', () => {
+        if (currentPage > 0) {
+          currentPage--;
+          updatePagination();
+        }
+      });
+      nextBtn.addEventListener('click', () => {
+        if (currentPage < totalPages - 1) {
+          currentPage++;
+          updatePagination();
+        }
+      });
+      updatePagination();
+
+      // 揭示宿命
+      const revealBtn = document.getElementById('revealBtn');
+      const resultCard = document.getElementById('resultCard');
+      const resultIcon = document.getElementById('resultIcon');
+      const resultSymbol = document.getElementById('resultSymbol');
+      const resultSub = document.getElementById('resultSub');
+      const resultDesc = document.getElementById('resultDesc');
+      const resultDetailPanel = document.getElementById('resultDetailPanel');
+      const detailPersonalityFull = document.getElementById('detailPersonalityFull');
+      const detailHistory = document.getElementById('detailHistory');
+      const detailAdvice = document.getElementById('detailAdvice');
+      const detailApproach = document.getElementById('detailApproach');
+
+      revealBtn.addEventListener('click', () => {
+        const totalScore = new Array(8).fill(0);
+        for (let i = 0; i < 36; i++) {
+          const radios = document.getElementsByName(`q${i}`);
+          let selectedVal = 6;
+          for (let radio of radios) {
+            if (radio.checked) {
+              selectedVal = parseInt(radio.value, 10);
+              break;
+            }
+          }
+          const symIdx = questionToSymbol[i];
+          totalScore[symIdx] += selectedVal;
+        }
+
+        const avgScore = totalScore.map((sum, idx) => sum / symbolQuestionCount[idx]);
+        let maxIdx = 0;
+        let maxAvg = avgScore[0];
+        for (let i = 1; i < avgScore.length; i++) {
+          if (avgScore[i] > maxAvg) {
+            maxAvg = avgScore[i];
+            maxIdx = i;
+          }
+        }
+
+        const result = SYMBOLS[maxIdx];
+        resultIcon.innerHTML = `<i class="${result.icon}"></i>`;
+        resultSymbol.textContent = result.name;
+        resultSub.textContent = result.sub;
+        resultDesc.textContent = result.desc;
+        
+        detailPersonalityFull.textContent = result.personality;
+        detailHistory.textContent = result.history;
+        detailAdvice.textContent = result.advice;
+        detailApproach.textContent = result.approach;
+        
+        resultCard.classList.add('show');
+        resultDetailPanel.classList.add('show');
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      // 符号图鉴
+      const symbolsGrid = document.getElementById('symbolsGrid');
+      const detailPanel = document.getElementById('symbolDetailPanel');
+      const detailIcon = document.getElementById('detailIcon');
+      const detailName = document.getElementById('detailName');
+      const detailPersonality = document.getElementById('detailPersonality');
+      const detailHistoryShort = document.getElementById('detailHistoryShort');
+      const detailAdviceShort = document.getElementById('detailAdviceShort');
+      const detailApproachShort = document.getElementById('detailApproachShort');
+
+      function renderSymbols() {
+        let html = '';
+        SYMBOLS.forEach((sym, index) => {
+          html += `
+            <div class="symbol-card" data-symbol-index="${index}">
+              <div class="symbol-icon"><i class="${sym.icon}"></i></div>
+              <div class="symbol-name">${sym.name}</div>
+              <div class="symbol-sub">${sym.sub}</div>
+            </div>
+          `;
+        });
+        symbolsGrid.innerHTML = html;
+
+        document.querySelectorAll('.symbol-card').forEach(card => {
+          card.addEventListener('click', (e) => {
+            const idx = card.dataset.symbolIndex;
+            const sym = SYMBOLS[idx];
+            detailIcon.className = sym.icon;
+            detailName.textContent = sym.name;
+            detailPersonality.textContent = sym.personality.split('。')[0] + '。';
+            detailHistoryShort.textContent = sym.history.split('。')[0] + '。';
+            detailAdviceShort.textContent = sym.advice.split('。')[0] + '。';
+            detailApproachShort.textContent = sym.approach.split('。')[0] + '。';
+            detailPanel.classList.add('active');
+
+            document.querySelectorAll('.symbol-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+          });
+        });
+      }
+      renderSymbols();
+
+      setTimeout(() => {
+        const firstCard = document.querySelector('.symbol-card');
+        if (firstCard) firstCard.click();
+      }, 100);
+    })();
+  </script>
+</body>
+</html>
